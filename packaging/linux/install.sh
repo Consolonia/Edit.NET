@@ -9,6 +9,7 @@
 #   DESTDIR        optional staging directory, prepended to PREFIX
 #
 # Extra arguments go to "dotnet publish", for example --source for offline builds.
+# dotnet runs from the repository root, so relative paths in them start there.
 # The app is framework-dependent: it needs the .NET runtime to run.
 set -eu
 
@@ -26,24 +27,33 @@ case $prefix in
 esac
 root=$(cd "$(dirname "$0")/../.." && pwd)
 dest=${DESTDIR:-}$prefix
+case $dest in
+    /*) ;;
+    *) dest=$PWD/$dest ;;  # a relative DESTDIR starts from the caller's directory
+esac
 app_id=io.github.consolonia.Edit.NET
 lib=$dest/lib/edit-net
 
 if [ -z "${BUILD_VERSION:-}" ]; then
-    tag=$(git -C "$root" tag --points-at HEAD 2>/dev/null | grep -E '^v[0-9]+(\.[0-9]+)+$' | head -n 1 || true)
+    tag=$(git -C "$root" tag --points-at HEAD 2>/dev/null | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
     BUILD_VERSION=${tag##*.}
 fi
 BUILD_VERSION=${BUILD_VERSION:-0}
 consolonia_version=$(sed -n 's:.*<ConsoloniaVersion>\(.*\)</ConsoloniaVersion>.*:\1:p' "$root/Directory.Build.props" | head -n 1)
 version=$consolonia_version.$BUILD_VERSION
 
-dotnet publish "$root/src/Edit.NET/Edit.NET.csproj" \
-    --configuration Release \
-    --no-self-contained \
-    -p:PortableBuild=true \
-    -p:BUILD_VERSION="$BUILD_VERSION" \
-    --output "$lib" \
-    "$@"
+# Run dotnet from the repository root: it takes the SDK from the global.json in
+# its working directory or above, not from the project's directory.
+(
+    cd "$root"
+    dotnet publish src/Edit.NET/Edit.NET.csproj \
+        --configuration Release \
+        --no-self-contained \
+        -p:PortableBuild=true \
+        -p:BUILD_VERSION="$BUILD_VERSION" \
+        --output "$lib" \
+        "$@"
+)
 
 # Keep only the native libraries for Linux (glibc and musl, x64 and arm64)
 if [ -d "$lib/runtimes" ]; then
