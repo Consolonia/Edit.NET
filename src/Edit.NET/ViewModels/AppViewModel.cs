@@ -89,9 +89,21 @@ namespace EditNET.ViewModels
             {
                 case ParserResultType.Parsed:
                     MdiViewModel.Debug = parserResultValue.Debug;
-                    if (!string.IsNullOrEmpty(parserResultValue.File))
-                        await MdiViewModel.OpenFile(parserResultValue.File);
-                    else
+                    // Resolve every path against the startup working directory up front:
+                    // opening a file changes the current directory to that file's folder,
+                    // so resolving later would break relative paths of the remaining files.
+                    string startupDirectory = Environment.CurrentDirectory;
+                    bool anyFile = false;
+                    foreach (string file in parserResultValue.Files ?? [])
+                    {
+                        if (string.IsNullOrEmpty(file))
+                            continue;
+
+                        anyFile = true;
+                        await MdiViewModel.OpenFile(Path.GetFullPath(file, startupDirectory));
+                    }
+
+                    if (!anyFile)
                         MdiViewModel.NewCommand();
                     break;
                 case ParserResultType.NotParsed:
