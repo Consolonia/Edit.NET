@@ -144,7 +144,7 @@ namespace EditNET.Views
             };
             menuItem.Click += (sender, args) =>
             {
-                ((EditorViewModel)((MenuItem)sender!).DataContext!).ActivateInteraction.Handle(Unit.Default).Wait();
+                ((EditorViewModel)((MenuItem)sender!).DataContext!).ActivateInteraction.Handle(Unit.Default).Subscribe();
                 args.Handled = true;
             };
 

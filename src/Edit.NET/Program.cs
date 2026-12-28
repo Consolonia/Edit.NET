@@ -32,14 +32,14 @@ namespace EditNET
             PipingWorkaround.ReadPipedInputAndReattachStdInFromTerminalIfRedirected();
 
             BuildAvaloniaApp(parserResult)
+                .UseAutoDetectedConsole()
                 .StartWithConsoleLifetime(args);
         }
 
-        private static AppBuilder BuildAvaloniaApp(ParserResult<StartupArguments> parserResult)
+        public static AppBuilder BuildAvaloniaApp(ParserResult<StartupArguments> parserResult)
         {
             return AppBuilder.Configure(() => new App { ParsedArguments = parserResult })
                 .UseConsolonia()
-                .UseAutoDetectedConsole()
                 .WithDeveloperTools()
                 //.UseConsoloniaStorage()
                 .With<IStorageProviderFactory>(new PreferencesStorageProviderFactory())
