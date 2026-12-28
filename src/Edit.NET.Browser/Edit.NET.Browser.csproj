@@ -21,9 +21,9 @@
         <PackageReference Include="Consolonia.Browser" Version="12.1.4.927" />
     </ItemGroup>
 
-    <!-- Embeds wwwroot/samples; Program.WriteSamples() writes them to /samples at startup. -->
+    <!-- Embeds ../samples; Program.WriteSamples() writes them to /samples at startup. -->
     <ItemGroup>
-        <EmbeddedResource Include="wwwroot\samples\**" Exclude="wwwroot\samples\.gitkeep" LogicalName="samples/%(RecursiveDir)%(Filename)%(Extension)" />
+        <EmbeddedResource Include="..\samples\**" Exclude="..\samples\.gitkeep" LogicalName="samples/%(RecursiveDir)%(Filename)%(Extension)" />
     </ItemGroup>
 
     <ItemGroup>

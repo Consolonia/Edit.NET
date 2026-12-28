@@ -21,7 +21,7 @@ This project runs your Consolonia app in a web browser: compiled to WebAssembly 
 **Debugging:** set this project as the startup project and press F5 in Visual Studio. `Properties/launchSettings.json` opens the browser and attaches the debugger to the app's C# code.
 
 ## Sample files
-Put files in `wwwroot/samples/` to ship them with the app. They appear in the app's in-memory file system at `/samples`, so `File.OpenRead("samples/cat.png")` and the open-file dialog find them. This needs net11 or later. The file system lives in memory: changes are lost on reload, and the user's own disk isn't reachable.
+Put files in `src/samples/` to ship them with the app. They appear in the app's in-memory file system at `/samples`, so `File.OpenRead("samples/cat.png")` and the open-file dialog find them. The file system lives in memory: changes are lost on reload, and the user's own disk isn't reachable.
 
 ## Publish
 ```
