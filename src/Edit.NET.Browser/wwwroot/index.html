@@ -9,18 +9,75 @@
         html, body {
             margin: 0;
             height: 100%;
+        }
+
+        body {
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 24px 24px 12px;
+            background: #2b3440;
+            color: #ccc;
+            font: 14px system-ui, sans-serif;
+        }
+
+        a {
+            color: #6cb6ff;
+        }
+
+        .window {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #5a6472;
+            border-radius: 8px;
             background: #000;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+        }
+
+        .titlebar {
+            position: relative;
+            padding: 8px 80px;
+            background: #d9dde3;
+            color: #22272e;
+            text-align: center;
+            user-select: none;
+        }
+
+        /* the three window buttons, for looks only */
+        .titlebar::before {
+            content: "";
+            position: absolute;
+            left: 14px;
+            top: calc(50% - 6px);
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ff5f57;
+            box-shadow: 20px 0 #febc2e, 40px 0 #28c840;
+        }
+
+        /* Takes the space the rest of the page leaves. No padding here: it throws off the column and row count. */
+        #terminal {
+            flex: 1;
+            min-height: 0;
             overflow: hidden;
         }
 
-        #terminal {
-            position: absolute;
-            inset: 0;
+        footer {
+            text-align: center;
         }
     </style>
 </head>
 <body>
-	<div id="terminal"></div>
+	<div class="window">
+		<div class="titlebar">Edit.NET Demo</div>
+		<div id="terminal"></div>
+	</div>
+	<footer>Built with <a href="https://github.com/Consolonia/Consolonia">Consolonia</a> &middot; <a href="https://github.com/Consolonia/Edit.NET">Source</a></footer>
 	<script type="module" src="main.js"></script>
 </body>
 </html>
