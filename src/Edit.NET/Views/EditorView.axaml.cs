@@ -20,7 +20,6 @@ using EditNET.ViewModels;
 using Iciclecreek.Avalonia.WindowManager;
 using ReactiveUI;
 using TextMateSharp.Grammars;
-using TextMateSharp.Registry;
 using TextMateSharp.Themes;
 
 namespace EditNET.Views
@@ -31,10 +30,6 @@ namespace EditNET.Views
         internal static bool Animate = true;
         private readonly RegistryOptions _registryOptions;
         private readonly TextMate.Installation _textMateInstallation;
-
-        // Browser only: TextMate's background tokenizer blocks the single browser thread, so lines are tokenized as they're drawn.
-        private readonly Registry? _browserRegistry;
-        private readonly SyncTextMateColorizer? _browserColorizer;
 
         private CompositeDisposable? _dataContextHandlers;
 
@@ -53,14 +48,6 @@ namespace EditNET.Views
             _textMateInstallation = Editor.InstallTextMate(_registryOptions);
             _textMateInstallation.AppliedTheme += TextMateInstallationOnAppliedTheme;
             ApplyThemeColorsToEditor(_textMateInstallation);
-
-            if (OperatingSystem.IsBrowser())
-            {
-                _browserRegistry = new Registry(_registryOptions);
-                _browserColorizer = new SyncTextMateColorizer(Editor.TextArea.TextView);
-                _browserColorizer.SetTheme(_browserRegistry.GetTheme());
-                Editor.TextArea.TextView.LineTransformers.Add(_browserColorizer);
-            }
 
             Loaded += OnLoaded;
         }
@@ -114,11 +101,6 @@ namespace EditNET.Views
 
             IRawTheme? theme = _registryOptions.LoadTheme(settings.SyntaxTheme);
             _textMateInstallation.SetTheme(theme);
-            if (_browserRegistry != null)
-            {
-                _browserRegistry.SetTheme(theme);
-                _browserColorizer!.SetTheme(_browserRegistry.GetTheme());
-            }
         }
 
         private void OnFilePathChanged(string? filePath)
@@ -127,17 +109,13 @@ namespace EditNET.Views
             {
                 ViewModel!.Syntax = null;
                 _textMateInstallation.SetGrammar(null);
-                _browserColorizer?.SetGrammar(null);
                 return;
             }
 
             Language? language =
                 ViewModel!.Syntax = _registryOptions.GetLanguageByExtension(Path.GetExtension(filePath));
             string? scope = _registryOptions.GetScopeByLanguageId(language?.Id);
-            if (_browserColorizer != null)
-                _browserColorizer.SetGrammar(scope == null ? null : _browserRegistry!.LoadGrammar(scope));
-            else
-                _textMateInstallation.SetGrammar(scope);
+            _textMateInstallation.SetGrammar(scope);
         }
 
         private async Task SaveFileHandler(IInteractionContext<Unit, string?> context)

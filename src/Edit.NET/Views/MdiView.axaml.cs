@@ -144,7 +144,7 @@ namespace EditNET.Views
             };
             menuItem.Click += (sender, args) =>
             {
-                ((EditorViewModel)((MenuItem)sender!).DataContext!).ActivateInteraction.Handle(Unit.Default).Subscribe();
+                ((EditorViewModel)((MenuItem)sender!).DataContext!).ActivateInteraction.Handle(Unit.Default).Wait();
                 args.Handled = true;
             };
 
@@ -160,8 +160,7 @@ namespace EditNET.Views
 
         private async void OnShowSettings(object? sender, RoutedEventArgs e)
         {
-            var dlg = new EditSettingsDialog(
-                ViewModel.Settings.SerializedCopy(SettingsJsonContext.Default.Settings));
+            var dlg = new EditSettingsDialog(ViewModel.Settings.SerializedCopy());
             await dlg.ShowModalAsync(this);
             Settings? newSettings = dlg.Result;
             if (newSettings != null) ViewModel.Settings = newSettings;

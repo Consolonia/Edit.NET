@@ -59,7 +59,7 @@ namespace EditNET.ViewModels
             SaveSettings(settings);
             if (_consoloniaTheme != settings.ConsoloniaTheme || _consoloniaThemeLight != settings.LightVariant)
             {
-                SetThemeInteraction.Handle((settings.ConsoloniaTheme, settings.LightVariant)).Subscribe();
+                SetThemeInteraction.Handle((settings.ConsoloniaTheme, settings.LightVariant)).Wait();
                 _consoloniaTheme = settings.ConsoloniaTheme;
                 _consoloniaThemeLight = settings.LightVariant;
             }

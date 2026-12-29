@@ -58,7 +58,7 @@ namespace EditNET.ViewModels
         private void NewDocumentOnTextChanged(object? sender, EventArgs e)
         {
             Modified = true;
-            UpdateStatusInteraction.Handle(Unit.Default).Subscribe();
+            UpdateStatusInteraction.Handle(Unit.Default).Wait();
         }
 
         public async Task SaveCommand()
@@ -108,7 +108,7 @@ namespace EditNET.ViewModels
             if (!Modified)
                 return true;
 
-            await ActivateInteraction.Handle(Unit.Default);
+            ActivateInteraction.Handle(Unit.Default).Wait();
 
             MessageBoxResult messageBoxResult = await MessageBoxInteraction.Handle(new MessageBoxModel(
                 "Unsaved Changes",
