@@ -40,9 +40,6 @@ namespace EditNET
             return AppBuilder.Configure(() => new App { ParsedArguments = parserResult })
                 .UseConsolonia()
                 .UseAutoDetectedConsole()
-#if DEBUG
-                .WithDeveloperTools()
-#endif
                 //.UseConsoloniaStorage()
                 .With<IStorageProviderFactory>(new PreferencesStorageProviderFactory())
                 .LogToException();
